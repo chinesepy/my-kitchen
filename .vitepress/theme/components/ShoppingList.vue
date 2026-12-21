@@ -97,6 +97,12 @@ const newCategory = ref<string>(CATEGORIES[0])
 const newName = ref('')
 const hideDone = ref(false)
 const confirmingReset = ref(false)
+const exportPreviewUrl = ref<string | null>(null)
+const exportFilename = ref('采购清单.png')
+const exportBlob = ref<Blob | null>(null)
+const canNativeShare = ref(false)
+const exporting = ref(false)
+const exportError = ref('')
 let isHydrated = false
 let resetTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -129,6 +135,7 @@ onBeforeUnmount(() => {
     clearTimeout(resetTimer)
     resetTimer = null
   }
+  closeExportPreview()
 })
 
 watch(
@@ -216,6 +223,357 @@ function handleRestoreDefaults() {
   hideDone.value = false
   items.value = createDefaultItems()
 }
+
+function getDateStamp(): string {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.min(r, w / 2, h / 2)
+  ctx.beginPath()
+  ctx.moveTo(x + radius, y)
+  ctx.arcTo(x + w, y, x + w, y + h, radius)
+  ctx.arcTo(x + w, y + h, x, y + h, radius)
+  ctx.arcTo(x, y + h, x, y, radius)
+  ctx.arcTo(x, y, x + w, y, radius)
+  ctx.closePath()
+}
+
+function wrapTextLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string[] {
+  const lines: string[] = []
+  let current = ''
+  for (const ch of text) {
+    const next = current + ch
+    if (current && ctx.measureText(next).width > maxWidth) {
+      lines.push(current)
+      current = ch
+    } else {
+      current = next
+    }
+  }
+  if (current) lines.push(current)
+  return lines.length > 0 ? lines : [text]
+}
+
+interface LayoutRow {
+  items: Array<{
+    item: ShoppingItem
+    col: 0 | 1
+    spanFull: boolean
+    lines: string[]
+  }>
+  height: number
+}
+
+interface LayoutGroup {
+  category: string
+  metaText: string
+  rows: LayoutRow[]
+  height: number
+}
+
+function triggerDownload(url: string, filename: string) {
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+function closeExportPreview() {
+  if (exportPreviewUrl.value) {
+    URL.revokeObjectURL(exportPreviewUrl.value)
+    exportPreviewUrl.value = null
+  }
+  exportBlob.value = null
+  canNativeShare.value = false
+  exportError.value = ''
+}
+
+function redownloadExport() {
+  if (!exportPreviewUrl.value) return
+  triggerDownload(exportPreviewUrl.value, exportFilename.value)
+}
+
+async function shareExport() {
+  if (!exportBlob.value || typeof navigator === 'undefined') return
+  try {
+    const file = new File([exportBlob.value], exportFilename.value, {
+      type: 'image/png'
+    })
+    if (typeof navigator.share === 'function') {
+      await navigator.share({
+        files: [file],
+        title: '采购清单'
+      })
+    }
+  } catch {
+    // User cancelled or share failed silently; preview stays open for saving
+  }
+}
+
+async function exportAsImage() {
+  if (typeof window === 'undefined' || exporting.value) return
+  const groups = groupedCategories.value
+  if (groups.length === 0) return
+
+  exporting.value = true
+  exportError.value = ''
+
+  try {
+    const dpr = 2
+    const canvasWidth = 750
+    const outerPadX = 32
+    const cardWidth = canvasWidth - outerPadX * 2
+    const cardPadX = 28
+    const headerBlockH = 128
+    const footerBlockH = 64
+    const groupGap = 20
+    const groupHeaderH = 56
+    const groupBottomPad = 16
+    const colGap = 24
+    const innerWidth = cardWidth - cardPadX * 2
+    const colWidth = (innerWidth - colGap) / 2
+    const checkSize = 24
+    const checkGap = 12
+    const singleTextMaxW = colWidth - checkSize - checkGap
+    const fullTextMaxW = innerWidth - checkSize - checkGap
+    const lineHeight = 34
+    const rowPadY = 10
+    const fontFamily =
+      '"PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif'
+    const itemFont = `400 24px ${fontFamily}`
+
+    const measureCanvas = document.createElement('canvas')
+    const mctx = measureCanvas.getContext('2d')
+    if (!mctx) throw new Error('canvas unavailable')
+    mctx.font = itemFont
+
+    const layoutGroups: LayoutGroup[] = groups.map((group) => {
+      const rows: LayoutRow[] = []
+      let pendingLeft: LayoutRow['items'][number] | null = null
+
+      for (const item of group.items) {
+        const singleLines = wrapTextLines(mctx, item.name, singleTextMaxW)
+        const needsFull = singleLines.length > 1
+
+        if (needsFull) {
+          if (pendingLeft) {
+            rows.push({
+              items: [pendingLeft],
+              height: lineHeight + rowPadY * 2
+            })
+            pendingLeft = null
+          }
+          const fullLines = wrapTextLines(mctx, item.name, fullTextMaxW)
+          rows.push({
+            items: [{ item, col: 0, spanFull: true, lines: fullLines }],
+            height: fullLines.length * lineHeight + rowPadY * 2
+          })
+        } else if (!pendingLeft) {
+          pendingLeft = { item, col: 0, spanFull: false, lines: singleLines }
+        } else {
+          rows.push({
+            items: [
+              pendingLeft,
+              { item, col: 1, spanFull: false, lines: singleLines }
+            ],
+            height: lineHeight + rowPadY * 2
+          })
+          pendingLeft = null
+        }
+      }
+
+      if (pendingLeft) {
+        rows.push({
+          items: [pendingLeft],
+          height: lineHeight + rowPadY * 2
+        })
+      }
+
+      const bodyH = rows.reduce((sum, r) => sum + r.height, 0)
+      return {
+        category: group.category,
+        metaText: hideDone.value ? `${group.items.length} 项` : `${group.done} / ${group.total}`,
+        rows,
+        height: groupHeaderH + 10 + bodyH + groupBottomPad
+      }
+    })
+
+    const totalGroupsH =
+      layoutGroups.reduce((sum, g) => sum + g.height, 0) +
+      Math.max(0, layoutGroups.length - 1) * groupGap
+    const canvasHeight = headerBlockH + totalGroupsH + footerBlockH
+
+    const canvas = document.createElement('canvas')
+    canvas.width = canvasWidth * dpr
+    canvas.height = canvasHeight * dpr
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('canvas unavailable')
+
+    ctx.scale(dpr, dpr)
+
+    // Soft outer paper background
+    ctx.fillStyle = '#f1f5f9'
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight)
+
+    // Top emerald accent bar
+    ctx.fillStyle = '#059669'
+    ctx.fillRect(0, 0, canvasWidth, 8)
+
+    const dateStr = getDateStamp()
+    const visibleCount = groups.reduce((sum, g) => sum + g.items.length, 0)
+    const subtitle = hideDone.value
+      ? `${dateStr} · 待买 ${visibleCount} 项`
+      : `${dateStr} · 共 ${totalCount.value} 项 · 已买 ${doneCount.value} 项`
+
+    // Header
+    ctx.fillStyle = '#0f172a'
+    ctx.font = `700 38px ${fontFamily}`
+    ctx.textBaseline = 'top'
+    ctx.fillText('采购清单', outerPadX, 34)
+
+    ctx.fillStyle = '#475569'
+    ctx.font = `400 22px ${fontFamily}`
+    ctx.fillText(subtitle, outerPadX, 84)
+
+    // Category cards
+    let cursorY = headerBlockH
+    for (const group of layoutGroups) {
+      drawRoundedRect(ctx, outerPadX, cursorY, cardWidth, group.height, 16)
+      ctx.fillStyle = '#ffffff'
+      ctx.fill()
+      ctx.strokeStyle = '#e2e8f0'
+      ctx.lineWidth = 1.5
+      ctx.stroke()
+
+      // Card header
+      ctx.fillStyle = '#059669'
+      ctx.font = `700 25px ${fontFamily}`
+      ctx.textBaseline = 'middle'
+      ctx.fillText(group.category, outerPadX + cardPadX, cursorY + groupHeaderH / 2)
+
+      ctx.fillStyle = '#64748b'
+      ctx.font = `500 20px ${fontFamily}`
+      ctx.textAlign = 'right'
+      ctx.fillText(group.metaText, outerPadX + cardWidth - cardPadX, cursorY + groupHeaderH / 2)
+      ctx.textAlign = 'left'
+
+      // Header divider
+      ctx.strokeStyle = '#f1f5f9'
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.moveTo(outerPadX + cardPadX, cursorY + groupHeaderH)
+      ctx.lineTo(outerPadX + cardWidth - cardPadX, cursorY + groupHeaderH)
+      ctx.stroke()
+
+      // Items
+      let rowY = cursorY + groupHeaderH + 10
+      ctx.font = itemFont
+      ctx.textBaseline = 'middle'
+
+      for (const row of group.rows) {
+        for (const entry of row.items) {
+          const itemX =
+            outerPadX + cardPadX + (entry.col === 1 ? colWidth + colGap : 0)
+          const boxY = rowY + rowPadY + (lineHeight - checkSize) / 2
+
+          drawRoundedRect(ctx, itemX, boxY, checkSize, checkSize, 6)
+          if (entry.item.done) {
+            ctx.fillStyle = '#059669'
+            ctx.fill()
+            ctx.strokeStyle = '#ffffff'
+            ctx.lineWidth = 3
+            ctx.lineCap = 'round'
+            ctx.lineJoin = 'round'
+            ctx.beginPath()
+            ctx.moveTo(itemX + 6, boxY + 12.5)
+            ctx.lineTo(itemX + 10.5, boxY + 17)
+            ctx.lineTo(itemX + 18.5, boxY + 7.5)
+            ctx.stroke()
+          } else {
+            ctx.fillStyle = '#ffffff'
+            ctx.fill()
+            ctx.strokeStyle = '#94a3b8'
+            ctx.lineWidth = 2
+            ctx.stroke()
+          }
+
+          const textX = itemX + checkSize + checkGap
+          ctx.fillStyle = entry.item.done ? '#94a3b8' : '#1e293b'
+          entry.lines.forEach((line, idx) => {
+            const lineCenterY = rowY + rowPadY + idx * lineHeight + lineHeight / 2
+            ctx.fillText(line, textX, lineCenterY)
+            if (entry.item.done) {
+              const tw = ctx.measureText(line).width
+              ctx.strokeStyle = '#94a3b8'
+              ctx.lineWidth = 1.8
+              ctx.beginPath()
+              ctx.moveTo(textX, lineCenterY)
+              ctx.lineTo(textX + tw, lineCenterY)
+              ctx.stroke()
+            }
+          })
+        }
+        rowY += row.height
+      }
+
+      cursorY += group.height + groupGap
+    }
+
+    // Footer watermark
+    ctx.fillStyle = '#94a3b8'
+    ctx.font = `500 18px ${fontFamily}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('My Kitchen', canvasWidth / 2, canvasHeight - footerBlockH / 2 - 2)
+    ctx.textAlign = 'left'
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/png')
+    )
+    if (!blob) throw new Error('export failed')
+
+    closeExportPreview()
+    const filename = `采购清单-${dateStr}.png`
+    const url = URL.createObjectURL(blob)
+    exportBlob.value = blob
+    exportFilename.value = filename
+    exportPreviewUrl.value = url
+
+    try {
+      const testFile = new File([blob], filename, { type: 'image/png' })
+      canNativeShare.value =
+        typeof navigator !== 'undefined' &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [testFile] })
+    } catch {
+      canNativeShare.value = false
+    }
+
+    triggerDownload(url, filename)
+  } catch {
+    exportError.value = '生成图片失败，请重试或直接截图保存。'
+  } finally {
+    exporting.value = false
+  }
+}
 </script>
 
 <template>
@@ -257,8 +615,18 @@ function handleRestoreDefaults() {
         >
           {{ confirmingReset ? '确认恢复？' : '恢复默认清单' }}
         </button>
+        <button
+          type="button"
+          class="sl-action-btn sl-export-btn"
+          :disabled="groupedCategories.length === 0 || exporting"
+          @click="exportAsImage"
+        >
+          {{ exporting ? '生成中…' : '导出图片' }}
+        </button>
       </div>
     </div>
+
+    <p v-if="exportError" class="sl-error">{{ exportError }}</p>
 
     <form class="sl-add-form" @submit.prevent="addItem">
       <select
@@ -328,6 +696,62 @@ function handleRestoreDefaults() {
     </div>
 
     <p class="sl-hint">变更自动保存在当前浏览器本地，刷新页面不会丢失。</p>
+
+    <div
+      v-if="exportPreviewUrl"
+      class="sl-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="采购清单图片预览"
+      @click.self="closeExportPreview"
+    >
+      <div class="sl-modal">
+        <div class="sl-modal-head">
+          <h3>采购清单图片</h3>
+          <button
+            type="button"
+            class="sl-modal-close"
+            aria-label="关闭预览"
+            @click="closeExportPreview"
+          >
+            ×
+          </button>
+        </div>
+
+        <p class="sl-modal-tip">
+          图片已生成（电脑端已自动下载，手机端可长按图片保存或直接转发）。
+        </p>
+
+        <div class="sl-modal-body">
+          <img :src="exportPreviewUrl" alt="采购清单图片" class="sl-preview-img" />
+        </div>
+
+        <div class="sl-modal-actions">
+          <button
+            v-if="canNativeShare"
+            type="button"
+            class="sl-modal-btn primary"
+            @click="shareExport"
+          >
+            系统分享
+          </button>
+          <button
+            type="button"
+            class="sl-modal-btn"
+            @click="redownloadExport"
+          >
+            重新下载
+          </button>
+          <button
+            type="button"
+            class="sl-modal-btn"
+            @click="closeExportPreview"
+          >
+            关闭
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -399,6 +823,24 @@ function handleRestoreDefaults() {
   background-color: #dc2626;
   border-color: #dc2626;
   font-weight: 600;
+}
+
+.sl-export-btn {
+  color: var(--vp-c-bg);
+  background-color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
+.sl-export-btn:hover:not(:disabled) {
+  color: var(--vp-c-bg);
+  opacity: 0.92;
+}
+
+.sl-error {
+  margin: -4px 0 12px;
+  font-size: 13.5px;
+  color: #dc2626;
 }
 
 .sl-add-form {
@@ -589,5 +1031,108 @@ function handleRestoreDefaults() {
   margin: 14px 0 0;
   font-size: 13px;
   color: var(--vp-c-text-3);
+}
+
+.sl-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(15, 23, 42, 0.65);
+}
+
+.sl-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  background-color: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.sl-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.sl-modal-head h3 {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  font-size: 17px !important;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+}
+
+.sl-modal-close {
+  width: 36px;
+  height: 36px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--vp-c-text-2);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.sl-modal-tip {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+  background-color: var(--vp-c-bg-soft);
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.sl-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  background-color: #f1f5f9;
+}
+
+.sl-preview-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.sl-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.sl-modal-btn {
+  min-height: 40px;
+  padding: 6px 16px;
+  font-size: 14.5px;
+  color: var(--vp-c-text-1);
+  background-color: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sl-modal-btn.primary {
+  color: var(--vp-c-bg);
+  background-color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+  font-weight: 600;
 }
 </style>
