@@ -5,18 +5,11 @@ import { data as recipes } from '../../data/recipes.data'
 
 const keyword = ref('')
 const selectedCategory = ref('全部')
-const selectedEquipment = ref('全部')
 const selectedTime = ref('全部')
 
 const categories = computed(() => {
   const unique = Array.from(new Set(recipes.map((r) => r.category)))
   return ['全部', ...unique]
-})
-
-const equipments = computed(() => {
-  const set = new Set<string>()
-  recipes.forEach((r) => r.equipment.forEach((e) => set.add(e)))
-  return ['全部', ...Array.from(set)]
 })
 
 const timeOptions = [
@@ -30,9 +23,6 @@ const filteredRecipes = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
   return recipes.filter((r) => {
     if (selectedCategory.value !== '全部' && r.category !== selectedCategory.value) {
-      return false
-    }
-    if (selectedEquipment.value !== '全部' && !r.equipment.includes(selectedEquipment.value)) {
       return false
     }
     if (selectedTime.value === 'fast' && r.time > 10) return false
@@ -59,14 +49,12 @@ const hasActiveFilter = computed(
   () =>
     keyword.value.trim() !== '' ||
     selectedCategory.value !== '全部' ||
-    selectedEquipment.value !== '全部' ||
     selectedTime.value !== '全部'
 )
 
 function resetFilters() {
   keyword.value = ''
   selectedCategory.value = '全部'
-  selectedEquipment.value = '全部'
   selectedTime.value = '全部'
 }
 </script>
@@ -78,7 +66,7 @@ function resetFilters() {
         v-model="keyword"
         type="search"
         class="rf-search"
-        placeholder="搜索菜名、食材（如 鸡腿、包菜、鸡蛋）或标签..."
+        placeholder="搜索菜名、食材、厨具或标签..."
         aria-label="搜索菜谱"
       />
       <button
@@ -108,22 +96,6 @@ function resetFilters() {
     </div>
 
     <div class="rf-group">
-      <span class="rf-label">厨具</span>
-      <div class="rf-chips">
-        <button
-          v-for="eq in equipments"
-          :key="eq"
-          type="button"
-          class="rf-chip"
-          :class="{ active: selectedEquipment === eq }"
-          @click="selectedEquipment = eq"
-        >
-          {{ eq }}
-        </button>
-      </div>
-    </div>
-
-    <div class="rf-group">
       <span class="rf-label">耗时</span>
       <div class="rf-chips">
         <button
@@ -140,7 +112,7 @@ function resetFilters() {
     </div>
 
     <div class="rf-summary">
-      共匹配 <strong>{{ filteredRecipes.length }}</strong> / {{ recipes.length }} 道菜谱
+      共 <strong>{{ filteredRecipes.length }}</strong> / {{ recipes.length }} 道
     </div>
 
     <div v-if="filteredRecipes.length > 0" class="rf-grid">
@@ -163,45 +135,35 @@ function resetFilters() {
           <span>用油 <strong>{{ recipe.oil }}</strong></span>
         </div>
 
-        <div class="rf-meta-row">
-          <span
-            v-for="item in recipe.ingredients"
-            :key="item"
-            class="rf-pill"
-          >
-            {{ item }}
-          </span>
-        </div>
-
         <div class="rf-equip">
-          {{ recipe.equipment.join(' · ') }}
+          {{ recipe.ingredients.join(' · ') }}
         </div>
       </a>
     </div>
 
     <div v-else class="rf-empty">
-      没有符合当前筛选条件的菜谱，可点击上方“重置”查看全部。
+      没有匹配的菜谱，点击上方“重置”查看全部。
     </div>
   </div>
 </template>
 
 <style scoped>
 .rf-wrapper {
-  margin-top: 16px;
+  margin-top: 14px;
 }
 
 .rf-search-row {
   display: flex;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .rf-search {
   flex: 1;
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 14px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--vp-c-text-1);
   background-color: var(--vp-c-bg-soft);
   border: 1px solid var(--vp-c-divider);
@@ -215,9 +177,9 @@ function resetFilters() {
 }
 
 .rf-reset {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 14px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--vp-c-text-2);
   background-color: var(--vp-c-bg-soft);
   border: 1px solid var(--vp-c-divider);
@@ -235,11 +197,11 @@ function resetFilters() {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .rf-label {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--vp-c-text-2);
 }
@@ -251,9 +213,9 @@ function resetFilters() {
 }
 
 .rf-chip {
-  min-height: 36px;
-  padding: 4px 12px;
-  font-size: 13px;
+  min-height: 38px;
+  padding: 5px 13px;
+  font-size: 14px;
   line-height: 1.2;
   color: var(--vp-c-text-2);
   background-color: var(--vp-c-bg-soft);
@@ -276,8 +238,8 @@ function resetFilters() {
 }
 
 .rf-summary {
-  margin: 14px 0 12px;
-  font-size: 13px;
+  margin: 12px 0;
+  font-size: 14px;
   color: var(--vp-c-text-2);
 }
 
@@ -297,7 +259,7 @@ function resetFilters() {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px;
+  padding: 16px 18px;
   color: inherit;
   text-decoration: none !important;
   background-color: var(--vp-c-bg-soft);
@@ -316,7 +278,7 @@ function resetFilters() {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .rf-category {
@@ -336,7 +298,8 @@ function resetFilters() {
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  font-size: 17px !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
   line-height: 1.35 !important;
   color: var(--vp-c-text-1);
 }
@@ -345,7 +308,7 @@ function resetFilters() {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--vp-c-text-2);
   font-variant-numeric: tabular-nums;
 }
@@ -354,32 +317,15 @@ function resetFilters() {
   color: var(--vp-c-text-1);
 }
 
-.rf-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.rf-pill {
-  padding: 2px 8px;
-  font-size: 12px;
-  color: var(--vp-c-text-2);
-  background-color: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-}
-
 .rf-equip {
-  margin-top: auto;
-  padding-top: 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--vp-c-text-3);
 }
 
 .rf-empty {
   padding: 28px 16px;
   text-align: center;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--vp-c-text-2);
   background-color: var(--vp-c-bg-soft);
   border: 1px dashed var(--vp-c-divider);

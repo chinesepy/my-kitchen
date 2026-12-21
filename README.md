@@ -16,13 +16,11 @@ my-kitchen-v1/
 ├── README.md                           # 本文件：营养基准、厨具原则与导航
 ├── index.md                            # 静态站首页
 ├── shopping/
-│   └── base-checklist.md               # 定期采购母版（含前半周/后半周蔬菜分层与避坑提醒）
+│   └── index.md                        # 在线采购清单页面（浏览器本地保存，支持增删与勾选）
 ├── reference/
-│   ├── nutrition-table.md              # 预包装食品与常用食材精确营养表
-│   ├── equipment-sop.md                # 厨具防踩坑 SOP 与冻肉解冻速查表
-│   └── meal-combos.md                  # 常见 2 人份晚餐搭配组合模板
+│   └── nutrition-table.md              # 预包装食品与常用食材精确营养表（仅留仓库，不展示在站点）
 └── recipes/
-    ├── index.md                        # 菜谱总览与交互筛选页（按厨具 / 食材 / 耗时）
+    ├── index.md                        # 菜谱筛选页（按分类 / 耗时 / 关键词）
     ├── _template.md                    # 新增菜谱标准 Markdown 模板
     ├── air-fryer/                      # 空气炸锅菜谱
     │   ├── roast-chicken-combo.md      # 双拼烤鸡（去皮奥尔良鸡翅 + 去皮蒜香鸡腿）

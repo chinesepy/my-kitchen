@@ -3,9 +3,9 @@ import { defineConfig } from 'vitepress'
 export default defineConfig({
   lang: 'zh-CN',
   title: 'My Kitchen',
-  description: '两人日常减脂厨房知识库 — 已验证低油菜谱、营养表与采购母版',
+  description: '简洁查菜谱，在线编采购清单。',
   base: process.env.VITEPRESS_BASE || '/',
-  srcExclude: ['AGENT_CONTEXT.md', 'README.md', 'recipes/_template.md'],
+  srcExclude: ['AGENT_CONTEXT.md', 'README.md', 'recipes/_template.md', 'reference/**'],
   lastUpdated: false,
   cleanUrls: false,
   head: [
@@ -19,11 +19,11 @@ export default defineConfig({
       options: {
         translations: {
           button: {
-            buttonText: '搜索菜谱与食材',
-            buttonAriaLabel: '搜索菜谱与食材'
+            buttonText: '搜索菜谱',
+            buttonAriaLabel: '搜索菜谱'
           },
           modal: {
-            noResultsText: '未找到相关内容',
+            noResultsText: '未找到相关菜谱',
             resetButtonTitle: '清除条件',
             footer: {
               selectText: '选择',
@@ -35,17 +35,14 @@ export default defineConfig({
       }
     },
     nav: [
-      { text: '首页', link: '/' },
-      { text: '菜谱筛选', link: '/recipes/' },
-      { text: '采购母版', link: '/shopping/base-checklist' },
-      { text: '营养表', link: '/reference/nutrition-table' },
-      { text: '厨具与搭配', link: '/reference/equipment-sop' }
+      { text: '菜谱', link: '/recipes/' },
+      { text: '采购清单', link: '/shopping/' }
     ],
     sidebar: [
       {
-        text: '菜谱库',
+        text: '菜谱',
         items: [
-          { text: '菜谱总览与筛选', link: '/recipes/' },
+          { text: '菜谱筛选', link: '/recipes/' },
           {
             text: '空气炸锅',
             collapsed: false,
@@ -82,12 +79,9 @@ export default defineConfig({
         ]
       },
       {
-        text: '采购与参考',
+        text: '采购清单',
         items: [
-          { text: '定期采购母版', link: '/shopping/base-checklist' },
-          { text: '常用食材营养表', link: '/reference/nutrition-table' },
-          { text: '厨具与解冻 SOP', link: '/reference/equipment-sop' },
-          { text: '晚餐搭配组合', link: '/reference/meal-combos' }
+          { text: '在线采购清单', link: '/shopping/' }
         ]
       }
     ],
