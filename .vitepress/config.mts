@@ -47,7 +47,8 @@ export default defineConfig({
             text: '空气炸锅',
             collapsed: false,
             items: [
-              { text: '双拼烤鸡', link: '/recipes/air-fryer/roast-chicken-combo' },
+              { text: '烤鸡腿肉', link: '/recipes/air-fryer/roast-chicken-thigh' },
+              { text: '烤奥尔良鸡翅', link: '/recipes/air-fryer/orleans-chicken-wings' },
               { text: '滤油版盐酥鸡', link: '/recipes/air-fryer/air-fryer-popcorn-chicken' }
             ]
           },

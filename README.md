@@ -23,7 +23,8 @@ my-kitchen-v1/
     ├── index.md                        # 菜谱筛选页（按分类 / 耗时 / 关键词）
     ├── _template.md                    # 新增菜谱标准 Markdown 模板
     ├── air-fryer/                      # 空气炸锅菜谱
-    │   ├── roast-chicken-combo.md      # 双拼烤鸡（去皮奥尔良鸡翅 + 去皮蒜香鸡腿）
+    │   ├── roast-chicken-thigh.md      # 烤鸡腿肉（去皮蒜香零油）
+    │   ├── orleans-chicken-wings.md    # 烤奥尔良鸡翅（免解冻去皮）
     │   └── air-fryer-popcorn-chicken.md# 滤油版正大盐酥鸡（速冻生制品）
     ├── pressure-cooker/                # 电压力锅菜谱
     │   ├── corn-pork-rib-soup.md       # 零油玉米排骨汤（含苏泊尔无屏机安全泄压 SOP）
