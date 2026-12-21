@@ -82,6 +82,8 @@ export default defineConfig({
               { text: '熟鸡胸肉手撕吃法', link: '/recipes/soup-and-fast/shredded-chicken-breast' },
               { text: '白灼基围虾', link: '/recipes/soup-and-fast/poached-shrimp' },
               { text: '白菜豆腐虾滑汤', link: '/recipes/soup-and-fast/cabbage-tofu-shrimp-soup' },
+              { text: '通用白灼快烫青菜', link: '/recipes/soup-and-fast/blanched-greens' },
+              { text: '零油蒸粗粮与白吉馍复热', link: '/recipes/soup-and-fast/steamed-staples-and-reheat' },
               { text: '红糖姜茶（祛寒）', link: '/recipes/soup-and-fast/ginger-tea' }
             ]
           }

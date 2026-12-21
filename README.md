@@ -43,6 +43,8 @@ my-kitchen-v1/
         ├── shredded-chicken-breast.md  # 熟鸡胸肉防柴手撕吃法
         ├── poached-shrimp.md           # 白灼基围虾
         ├── cabbage-tofu-shrimp-soup.md # 白菜豆腐虾滑汤
+        ├── blanched-greens.md          # 通用白灼快烫青菜
+        ├── steamed-staples-and-reheat.md # 零油蒸粗粮与白吉馍复热
         └── ginger-tea.md               # 红糖姜茶（祛寒饮品）
 ```
 

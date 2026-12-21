@@ -8,7 +8,7 @@ interface ShoppingItem {
   done: boolean
 }
 
-const STORAGE_KEY = 'my-kitchen-shopping-v1'
+const STORAGE_KEY = 'my-kitchen-shopping-v2'
 
 const CATEGORIES = [
   '蛋白',
@@ -23,9 +23,12 @@ const PRESET_DATA: Record<(typeof CATEGORIES)[number], string[]> = {
     '鸡蛋',
     '去骨去皮鸡腿肉',
     '鸡胸肉',
+    '奥尔良鸡翅',
+    '活基围虾 / 鲜虾滑',
     '虾仁 / 鱼片',
+    '瘦牛腩',
     '排骨',
-    '北豆腐 / 豆干'
+    '豆腐（嫩豆腐 / 北豆腐）'
   ],
   '绿叶菜（前半周）': [
     '生菜',
@@ -37,16 +40,21 @@ const PRESET_DATA: Record<(typeof CATEGORIES)[number], string[]> = {
   '耐放菜（后半周）': [
     '有机花菜',
     '小包菜',
+    '大白菜',
     '西兰花',
     '彩椒',
     '西红柿',
     '洋葱',
-    '菌菇',
+    '蒜苗（红头青蒜）',
+    '鲜香菇 / 菌菇',
     '白萝卜'
   ],
   主食与乳品水果: [
     '甜玉米',
-    '贝贝南瓜 / 土豆',
+    '贝贝南瓜 / 红薯 / 土豆',
+    '鲜切宽面 / 挂面',
+    '熟胚白吉馍',
+    '大米',
     '全麦吐司',
     '纯牛奶',
     '无糖酸奶',
@@ -54,13 +62,19 @@ const PRESET_DATA: Record<(typeof CATEGORIES)[number], string[]> = {
   ],
   葱姜蒜与调料: [
     '大葱',
+    '小葱',
     '生姜',
     '大蒜',
-    '生抽',
+    '薄盐生抽',
     '蚝油',
     '料酒',
     '食用油',
-    '盐'
+    '玉米淀粉',
+    '盐',
+    '白糖',
+    '味精',
+    '白/黑胡椒粉',
+    '陕西油泼辣子'
   ]
 }
 
