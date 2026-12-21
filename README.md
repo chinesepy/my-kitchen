@@ -32,7 +32,10 @@ my-kitchen-v1/
     │   ├── crispy-organic-cauliflower.md # 低油焦香小炒有机花菜
     │   ├── beef-cabbage-bell-pepper.md   # 无油焯水肥牛炒包菜彩椒
     │   ├── onion-cabbage-stir-fry.md     # 少油水油焖炒洋葱包菜
-    │   └── mushroom-chicken-dices.md     # 低油香菇滑鸡丁（水滑防粘版）
+    │   ├── mushroom-chicken-dices.md     # 低油香菇滑鸡丁（水滑防粘版）
+    │   ├── milk-scrambled-eggs.md        # 5 分钟嫩滑牛奶炒蛋
+    │   ├── tomato-scrambled-eggs.md      # 少油番茄炒蛋
+    │   └── stir-fried-baijimo.md         # 蒜苗肉丁炒白吉馍（炒馍花，含营养超标提示）
     └── soup-and-fast/                  # 快手煮汤与免开火菜谱
         ├── tomato-poached-egg-soup.md  # 零油番茄卧蛋汤
         ├── greens-poached-egg-soup.md  # 清汤青菜卧蛋汤

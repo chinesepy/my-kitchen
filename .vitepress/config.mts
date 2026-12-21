@@ -66,7 +66,10 @@ export default defineConfig({
               { text: '焦香小炒有机花菜', link: '/recipes/stir-fry/crispy-organic-cauliflower' },
               { text: '焯水肥牛炒包菜彩椒', link: '/recipes/stir-fry/beef-cabbage-bell-pepper' },
               { text: '水油焖炒洋葱包菜', link: '/recipes/stir-fry/onion-cabbage-stir-fry' },
-              { text: '低油香菇滑鸡丁', link: '/recipes/stir-fry/mushroom-chicken-dices' }
+              { text: '低油香菇滑鸡丁', link: '/recipes/stir-fry/mushroom-chicken-dices' },
+              { text: '5 分钟嫩滑牛奶炒蛋', link: '/recipes/stir-fry/milk-scrambled-eggs' },
+              { text: '少油番茄炒蛋', link: '/recipes/stir-fry/tomato-scrambled-eggs' },
+              { text: '蒜苗肉丁炒白吉馍（炒馍花）', link: '/recipes/stir-fry/stir-fried-baijimo' }
             ]
           },
           {
