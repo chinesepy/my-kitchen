@@ -26,15 +26,20 @@ my-kitchen-v1/
     │   ├── roast-chicken-combo.md      # 双拼烤鸡（去皮奥尔良鸡翅 + 去皮蒜香鸡腿）
     │   └── air-fryer-popcorn-chicken.md# 滤油版正大盐酥鸡（速冻生制品）
     ├── pressure-cooker/                # 电压力锅菜谱
-    │   └── corn-pork-rib-soup.md       # 零油玉米排骨汤（含苏泊尔无屏机安全泄压 SOP）
+    │   ├── corn-pork-rib-soup.md       # 零油玉米排骨汤（含苏泊尔无屏机安全泄压 SOP）
+    │   └── tomato-beef-brisket-noodles.md # 少油番茄牛腩配宽面（电压力锅撇油版）
     ├── stir-fry/                       # 非不粘铁锅少油快炒菜谱
     │   ├── crispy-organic-cauliflower.md # 低油焦香小炒有机花菜
     │   ├── beef-cabbage-bell-pepper.md   # 无油焯水肥牛炒包菜彩椒
-    │   └── onion-cabbage-stir-fry.md     # 少油水油焖炒洋葱包菜
+    │   ├── onion-cabbage-stir-fry.md     # 少油水油焖炒洋葱包菜
+    │   └── mushroom-chicken-dices.md     # 低油香菇滑鸡丁（水滑防粘版）
     └── soup-and-fast/                  # 快手煮汤与免开火菜谱
         ├── tomato-poached-egg-soup.md  # 零油番茄卧蛋汤
         ├── greens-poached-egg-soup.md  # 清汤青菜卧蛋汤
-        └── shredded-chicken-breast.md  # 熟鸡胸肉防柴手撕吃法
+        ├── shredded-chicken-breast.md  # 熟鸡胸肉防柴手撕吃法
+        ├── poached-shrimp.md           # 白灼基围虾
+        ├── cabbage-tofu-shrimp-soup.md # 白菜豆腐虾滑汤
+        └── ginger-tea.md               # 红糖姜茶（祛寒饮品）
 ```
 
 ---

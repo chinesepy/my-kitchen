@@ -55,7 +55,8 @@ export default defineConfig({
             text: '电压力锅',
             collapsed: false,
             items: [
-              { text: '零油玉米排骨汤', link: '/recipes/pressure-cooker/corn-pork-rib-soup' }
+              { text: '零油玉米排骨汤', link: '/recipes/pressure-cooker/corn-pork-rib-soup' },
+              { text: '少油番茄牛腩配宽面', link: '/recipes/pressure-cooker/tomato-beef-brisket-noodles' }
             ]
           },
           {
@@ -64,7 +65,8 @@ export default defineConfig({
             items: [
               { text: '焦香小炒有机花菜', link: '/recipes/stir-fry/crispy-organic-cauliflower' },
               { text: '焯水肥牛炒包菜彩椒', link: '/recipes/stir-fry/beef-cabbage-bell-pepper' },
-              { text: '水油焖炒洋葱包菜', link: '/recipes/stir-fry/onion-cabbage-stir-fry' }
+              { text: '水油焖炒洋葱包菜', link: '/recipes/stir-fry/onion-cabbage-stir-fry' },
+              { text: '低油香菇滑鸡丁', link: '/recipes/stir-fry/mushroom-chicken-dices' }
             ]
           },
           {
@@ -73,7 +75,10 @@ export default defineConfig({
             items: [
               { text: '零油番茄卧蛋汤', link: '/recipes/soup-and-fast/tomato-poached-egg-soup' },
               { text: '清汤青菜卧蛋汤', link: '/recipes/soup-and-fast/greens-poached-egg-soup' },
-              { text: '熟鸡胸肉手撕吃法', link: '/recipes/soup-and-fast/shredded-chicken-breast' }
+              { text: '熟鸡胸肉手撕吃法', link: '/recipes/soup-and-fast/shredded-chicken-breast' },
+              { text: '白灼基围虾', link: '/recipes/soup-and-fast/poached-shrimp' },
+              { text: '白菜豆腐虾滑汤', link: '/recipes/soup-and-fast/cabbage-tofu-shrimp-soup' },
+              { text: '红糖姜茶（祛寒）', link: '/recipes/soup-and-fast/ginger-tea' }
             ]
           }
         ]
