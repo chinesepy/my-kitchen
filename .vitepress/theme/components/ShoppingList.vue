@@ -47,6 +47,9 @@ watch(
 
 const totalCount = computed(() => items.value.length)
 const doneCount = computed(() => items.value.filter((i) => i.done).length)
+const progressPercent = computed(() =>
+  totalCount.value === 0 ? 0 : Math.round((doneCount.value / totalCount.value) * 100)
+)
 
 const groupedCategories = computed(() => {
   const extraCategories = Array.from(
@@ -473,8 +476,14 @@ async function exportAsImage() {
 <template>
   <div class="sl-wrapper">
     <div class="sl-status-bar">
-      <div class="sl-progress">
-        已买 <strong>{{ doneCount }}</strong> / 共 <strong>{{ totalCount }}</strong> 项
+      <div class="sl-progress-block">
+        <div class="sl-progress">
+          已买 <strong>{{ doneCount }}</strong> / 共 <strong>{{ totalCount }}</strong> 项
+          <span class="sl-progress-pct">（{{ progressPercent }}%）</span>
+        </div>
+        <div class="sl-progress-track" aria-hidden="true">
+          <div class="sl-progress-fill" :style="{ width: `${progressPercent}%` }" />
+        </div>
       </div>
       <div class="sl-actions">
         <button
@@ -667,10 +676,37 @@ async function exportAsImage() {
   border-radius: 12px;
 }
 
+.sl-progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+}
+
 .sl-progress {
   font-size: 16px;
   color: var(--vp-c-text-2);
   font-variant-numeric: tabular-nums;
+}
+
+.sl-progress-pct {
+  font-size: 13.5px;
+  color: var(--vp-c-text-3);
+}
+
+.sl-progress-track {
+  width: 100%;
+  height: 5px;
+  background-color: var(--vp-c-divider);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sl-progress-fill {
+  height: 100%;
+  background-color: var(--vp-c-brand-1);
+  border-radius: 999px;
+  transition: width 0.2s ease;
 }
 
 .sl-progress strong {
@@ -824,7 +860,9 @@ async function exportAsImage() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 11px 16px;
+  padding: 11px 16px 11px 14px;
+  background-color: var(--vp-c-bg);
+  border-left: 3px solid var(--vp-c-brand-1);
   border-bottom: 1px solid var(--vp-c-divider);
 }
 

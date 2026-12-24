@@ -49,6 +49,14 @@ watch(
 
 const CATEGORY_LIST = ['肉蛋', '蔬菜', '主食', '汤饮']
 
+const categoryCounts = computed(() => {
+  const counts: Record<string, number> = { 全部: recipes.length }
+  for (const r of recipes) {
+    counts[r.category] = (counts[r.category] ?? 0) + 1
+  }
+  return counts
+})
+
 const categories = computed(() => {
   const existing = new Set(recipes.map((r) => r.category))
   const ordered = CATEGORY_LIST.filter((c) => existing.has(c))
@@ -57,6 +65,14 @@ const categories = computed(() => {
   }
   return ['全部', ...ordered]
 })
+
+function categoryClass(cat: string): string {
+  if (cat === '肉蛋') return 'cat-protein'
+  if (cat === '蔬菜') return 'cat-veg'
+  if (cat === '主食') return 'cat-staple'
+  if (cat === '汤饮') return 'cat-soup'
+  return ''
+}
 
 const sortOptions: Array<{ label: string; value: SortField; defaultDir: SortDir }> = [
   { label: '默认', value: 'default', defaultDir: 'asc' },
@@ -216,20 +232,21 @@ function addMealToShopping() {
           :class="{ active: selectedCategory === cat }"
           @click="selectedCategory = cat"
         >
-          {{ cat }}
+          {{ cat }}<span class="rf-cat-count">{{ categoryCounts[cat] ?? 0 }}</span>
         </button>
       </div>
     </div>
 
     <div class="rf-group">
       <span class="rf-label">排序</span>
-      <div class="rf-chips">
+      <div class="rf-sort-track" role="group" aria-label="按营养排序">
         <button
           v-for="opt in sortOptions"
           :key="opt.value"
           type="button"
-          class="rf-chip"
+          class="rf-sort-tab"
           :class="{ active: sortBy === opt.value }"
+          :aria-pressed="sortBy === opt.value"
           @click="selectSort(opt)"
         >
           {{ opt.label }}<span v-if="sortBy === opt.value && opt.value !== 'default'" class="rf-arrow">{{ sortDir === 'asc' ? ' ↑' : ' ↓' }}</span>
@@ -250,7 +267,7 @@ function addMealToShopping() {
       >
         <div class="rf-card-head">
           <div class="rf-head-left">
-            <span class="rf-category">{{ recipe.category }}</span>
+            <span class="rf-category" :class="categoryClass(recipe.category)">{{ recipe.category }}</span>
             <span class="rf-time">{{ recipe.time }} 分钟</span>
           </div>
           <button
@@ -268,16 +285,16 @@ function addMealToShopping() {
           <h3 class="rf-title">{{ recipe.title }}</h3>
 
           <div class="rf-metrics">
-            <span :class="{ 'rf-metric-active': sortBy === 'kcal' }">
+            <span class="rf-metric-pill" :class="{ 'rf-metric-active': sortBy === 'kcal' }">
               <strong>{{ recipe.kcal }}</strong> 千卡
             </span>
-            <span :class="{ 'rf-metric-active': sortBy === 'protein' }">
+            <span class="rf-metric-pill" :class="{ 'rf-metric-active': sortBy === 'protein' }">
               蛋白 <strong>{{ recipe.protein }}g</strong>
             </span>
-            <span :class="{ 'rf-metric-active': sortBy === 'fat' }">
+            <span class="rf-metric-pill" :class="{ 'rf-metric-active': sortBy === 'fat' }">
               脂肪 <strong>{{ recipe.fat }}g</strong>
             </span>
-            <span :class="{ 'rf-metric-active': sortBy === 'carbs' }">
+            <span class="rf-metric-pill" :class="{ 'rf-metric-active': sortBy === 'carbs' }">
               碳水 <strong>{{ recipe.carbs }}g</strong>
             </span>
           </div>
@@ -419,9 +436,13 @@ function addMealToShopping() {
 }
 
 .rf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   min-height: 38px;
-  padding: 5px 13px;
+  padding: 5px 14px;
   font-size: 14px;
+  font-weight: 500;
   line-height: 1.2;
   color: var(--vp-c-text-2);
   background-color: var(--vp-c-bg-soft);
@@ -429,6 +450,12 @@ function addMealToShopping() {
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.15s ease;
+}
+
+.rf-cat-count {
+  font-size: 12px;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
 }
 
 .rf-chip:hover {
@@ -441,6 +468,50 @@ function addMealToShopping() {
   background-color: var(--vp-c-brand-1);
   border-color: var(--vp-c-brand-1);
   font-weight: 600;
+}
+
+.rf-chip.active .rf-cat-count {
+  opacity: 0.9;
+}
+
+/* Segmented bar for sorting — clearly distinct from category pills */
+.rf-sort-track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  background-color: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 11px;
+}
+
+.rf-sort-tab {
+  min-height: 34px;
+  padding: 4px 13px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--vp-c-text-2);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rf-sort-tab:hover {
+  color: var(--vp-c-text-1);
+}
+
+.rf-sort-tab.active {
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-bg);
+  border-color: var(--vp-c-brand-1);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .rf-arrow {
@@ -478,11 +549,13 @@ function addMealToShopping() {
 
 .rf-card:hover {
   border-color: var(--vp-c-brand-1);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
 }
 
 .rf-card.selected {
   border-color: var(--vp-c-brand-1);
-  box-shadow: 0 0 0 1px var(--vp-c-brand-1);
+  box-shadow: 0 0 0 1.5px var(--vp-c-brand-1);
 }
 
 .rf-card-head {
@@ -501,12 +574,52 @@ function addMealToShopping() {
 }
 
 .rf-category {
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 6px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--vp-c-brand-1);
   background-color: var(--vp-c-brand-soft);
   white-space: nowrap;
+}
+
+.rf-category.cat-protein {
+  color: #c2410c;
+  background-color: rgba(234, 88, 12, 0.12);
+}
+
+.rf-category.cat-veg {
+  color: #047857;
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+.rf-category.cat-staple {
+  color: #b45309;
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+.rf-category.cat-soup {
+  color: #0369a1;
+  background-color: rgba(14, 165, 233, 0.13);
+}
+
+:global(.dark) .rf-category.cat-protein {
+  color: #fdba74;
+  background-color: rgba(251, 146, 60, 0.18);
+}
+
+:global(.dark) .rf-category.cat-veg {
+  color: #6ee7b7;
+  background-color: rgba(52, 211, 153, 0.18);
+}
+
+:global(.dark) .rf-category.cat-staple {
+  color: #fcd34d;
+  background-color: rgba(251, 191, 36, 0.18);
+}
+
+:global(.dark) .rf-category.cat-soup {
+  color: #7dd3fc;
+  background-color: rgba(56, 189, 248, 0.18);
 }
 
 .rf-time {
@@ -562,14 +675,26 @@ function addMealToShopping() {
 .rf-metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  font-size: 14px;
+  gap: 6px;
+  font-size: 13.5px;
   color: var(--vp-c-text-2);
   font-variant-numeric: tabular-nums;
 }
 
+.rf-metric-pill {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+}
+
 .rf-metrics strong {
   color: var(--vp-c-text-1);
+}
+
+.rf-metric-active {
+  border-color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
 }
 
 .rf-metric-active,
@@ -600,7 +725,9 @@ function addMealToShopping() {
   bottom: 0;
   z-index: 60;
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-  background-color: var(--vp-c-bg);
+  background-color: color-mix(in srgb, var(--vp-c-bg) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--vp-c-divider);
   box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
 }

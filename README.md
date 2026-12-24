@@ -1,71 +1,94 @@
-# 个人减脂厨房知识库 (My Kitchen)
+# My Kitchen — 个人化减脂厨房知识库模板
 
-本项目用于沉淀日常两人减脂餐的**已验证菜谱、精确食材营养表、定期采购母版**及**厨具防踩坑规范**。
+一个面向**日常减脂 / 家庭做饭**的轻量级纯静态厨房知识库，由 **Markdown + VitePress** 驱动，零后端、可免费托管至 GitHub Pages。
 
-> 如果你是通过 AI 编程助手（如 Antigravity）打开本项目，请先阅读根目录下的 [`AGENT_CONTEXT.md`](./AGENT_CONTEXT.md) 以获取完整的饮食约束、硬件条件与开发规范。
+灵感来源于 [`Anduin2017/HowToCook`](https://github.com/Anduin2017/HowToCook)，但更聚焦于**沉淀你自己的饮食约束、厨具参数、精确克重与新手避坑指南**，同时内置 AI 协作上下文规范（[`AGENT_CONTEXT.md`](./AGENT_CONTEXT.md)），方便你 Fork 后直接让 AI 助手帮你定制属于自己的菜谱库。
+
+- **在线演示**：https://chinesepy.github.io/my-kitchen/
+- **开源协议**：[MIT License](./LICENSE)
+
+---
+
+## 核心功能（精简双模块）
+
+只保留做饭和买菜真正用得上的两个模块，移动端大字号优先：
+
+1. **菜谱查询**（`/recipes/`）
+   - 按餐桌角色分为 **肉蛋 / 蔬菜 / 主食 / 汤饮** 4 类，支持多关键词中文全文搜索。
+   - 支持按 **热量 / 蛋白 / 脂肪 / 碳水** 升降序排序，方便按当天预算挑菜。
+   - **「今晚凑一餐」浮条**：卡片点击 `+ 凑餐`，实时汇总整餐热量与三大营养素，并支持一键把主料加入采购清单。
+   - **大字号实操步骤 + 彩色避坑高亮**：保留精确克重、温度、时长与新手易踩坑提示（橙色避坑 / 红色安全红线 / 绿色判熟技巧）。
+   - **菜谱顶部工具栏**：一键 **「主料加入采购清单」**（智能去重）与 **「屏幕常亮」**（基于浏览器原生 Wake Lock API）。
+2. **在线采购清单**（`/shopping/`）
+   - 预置按耐放程度分层的常买项，支持增删、勾选完成、显示进度条、隐藏已买、清空已买与恢复默认。
+   - 数据保存在当前设备浏览器 `localStorage`（零后端、零登录）。
+   - **导出高清 PNG 图片**：浏览器原生 `<canvas>` 渲染，电脑端自动下载、手机端支持长按保存或系统分享。
+
+---
+
+## Fork 定制你自己的厨房（支持 AI 助手协作）
+
+1. **Fork 本仓库**，在仓库 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。
+2. **替换你的个人参数**：编辑根目录 [`AGENT_CONTEXT.md`](./AGENT_CONTEXT.md) 的第 3 节（用餐人数、热量/蛋白目标、口味忌口）与第 4 节（你家实际的厨具与量具）。
+3. **让 AI 助手帮你维护菜谱**：用任意 AI 编程助手（如 Antigravity、Cursor、Claude Code 等）打开仓库，提示它先阅读 `AGENT_CONTEXT.md` 与 `recipes/_template.md`，即可直接按你的口味和厨具新增、改写或批量替换菜谱。
+4. **按需调整默认采购清单**：修改 [`.vitepress/theme/utils/shoppingStorage.ts`](./.vitepress/theme/utils/shoppingStorage.ts) 中的 `PRESET_DATA`。
+5. **推送到 `main`**：GitHub Actions（[`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)）会自动构建并发布到 `https://<你的用户名>.github.io/<仓库名>/`。
+
+> **隐私提示**：如果你不希望在公开仓库中记录个人饮食习惯或体征信息，请先对 `AGENT_CONTEXT.md` 做脱敏处理，或将 Fork 仓库设为 Private 并改用 Cloudflare Pages / Vercel / 内网 NAS 部署。
+
+---
+
+## 本地运行与构建
+
+需要 Node.js 18+（推荐 Node 22+）：
+
+```bash
+npm install          # 安装依赖
+npm run docs:dev     # 启动本地预览
+npm run docs:build   # 构建静态站点（输出至 .vitepress/dist）
+```
 
 ---
 
 ## 目录结构
 
 ```text
-my-kitchen-v1/
+my-kitchen/
 ├── .github/workflows/deploy.yml        # GitHub Pages 自动构建部署流程
-├── .vitepress/                         # 轻量移动端优先静态站配置与筛选组件
-├── AGENT_CONTEXT.md                    # 给 Antigravity / AI 助手的项目意图与硬约束说明（已脱敏）
-├── README.md                           # 本文件：营养基准、厨具原则与导航
-├── index.md                            # 静态站首页
-├── shopping/
-│   └── index.md                        # 在线采购清单页面（浏览器本地保存，支持增删与勾选）
-├── reference/
-│   └── nutrition-table.md              # 预包装食品与常用食材精确营养表（仅留仓库，不展示在站点）
+├── .vitepress/
+│   ├── config.mts                      # 站点配置、侧边栏与中文分词本地搜索
+│   ├── data/recipes.data.mts           # 菜谱 Frontmatter 构建期加载器
+│   └── theme/
+│       ├── custom.css                  # 大字号排版、侧边栏层级与避坑高亮样式
+│       ├── index.ts                    # 注册全局组件与菜谱顶部工具栏插槽
+│       ├── utils/shoppingStorage.ts    # 采购清单预设、本地存储与智能去重逻辑
+│       └── components/
+│           ├── RecipeFilter.vue        # 分类筛选、营养排序与「今晚凑一餐」浮条
+│           ├── RecipeToolbar.vue       # 主料一键入清单与屏幕常亮开关
+│           └── ShoppingList.vue        # 在线采购清单与 Canvas 图片导出
+├── AGENT_CONTEXT.md                    # 给 AI 协作助手的项目规范与个人约束（Fork 后替换 §3/§4）
+├── LICENSE                             # MIT 开源许可证
+├── README.md                           # 本文件
+├── index.md                            # 站点首页
+├── shopping/index.md                   # 在线采购清单页面
+├── reference/nutrition-table.md        # 预包装与常用食材精确营养参考表（仅留仓库，不展示在站点）
 └── recipes/
-    ├── index.md                        # 菜谱筛选页（按分类 / 耗时 / 关键词）
-    ├── _template.md                    # 新增菜谱标准 Markdown 模板
-    ├── air-fryer/                      # 空气炸锅菜谱
-    │   ├── roast-chicken-thigh.md      # 烤鸡腿肉（去皮蒜香零油）
-    │   ├── orleans-chicken-wings.md    # 烤奥尔良鸡翅（免解冻去皮）
-    │   └── air-fryer-popcorn-chicken.md# 滤油版正大盐酥鸡（速冻生制品）
-    ├── pressure-cooker/                # 电压力锅菜谱
-    │   ├── corn-pork-rib-soup.md       # 零油玉米排骨汤（含苏泊尔无屏机安全泄压 SOP）
-    │   └── tomato-beef-brisket-noodles.md # 少油番茄牛腩配宽面（电压力锅撇油版）
-    ├── stir-fry/                       # 非不粘铁锅少油快炒菜谱
-    │   ├── crispy-organic-cauliflower.md # 低油焦香小炒有机花菜
-    │   ├── beef-cabbage-bell-pepper.md   # 无油焯水肥牛炒包菜彩椒
-    │   ├── onion-cabbage-stir-fry.md     # 少油水油焖炒洋葱包菜
-    │   ├── mushroom-chicken-dices.md     # 低油香菇滑鸡丁（水滑防粘版）
-    │   ├── milk-scrambled-eggs.md        # 5 分钟嫩滑牛奶炒蛋
-    │   ├── tomato-scrambled-eggs.md      # 少油番茄炒蛋
-    │   └── stir-fried-baijimo.md         # 蒜苗肉丁炒白吉馍（炒馍花，含营养超标提示）
-    └── soup-and-fast/                  # 快手煮汤与免开火菜谱
-        ├── tomato-poached-egg-soup.md  # 零油番茄卧蛋汤
-        ├── greens-poached-egg-soup.md  # 清汤青菜卧蛋汤
-        ├── shredded-chicken-breast.md  # 熟鸡胸肉防柴手撕吃法
-        ├── poached-shrimp.md           # 白灼基围虾
-        ├── cabbage-tofu-shrimp-soup.md # 白菜豆腐虾滑汤
-        ├── blanched-greens.md          # 通用白灼快烫青菜
-        ├── steamed-staples-and-reheat.md # 零油蒸粗粮与白吉馍复热
-        ├── boiled-frozen-dumplings.md  # 煮速冻水饺（含精确包装营养表）
-        └── ginger-tea.md               # 红糖姜茶（祛寒饮品）
+    ├── index.md                        # 菜谱筛选与排序页
+    ├── _template.md                    # 新增菜谱标准模板
+    ├── air-fryer/                      # 空气炸锅相关菜谱（按 URL 目录保留）
+    ├── pressure-cooker/                # 电压力锅相关菜谱
+    ├── stir-fry/                       # 炒锅相关菜谱
+    └── soup-and-fast/                  # 煮汤、蒸煮与免开火菜谱
 ```
 
 ---
 
-## 核心基准与换算标准
+## 示例实例基准说明
 
-### 1. 营养预算基准（2 人份）
-| 维度 | 男方基准 | 女方基准 |
-| :--- | :--- | :--- |
-| **晚餐热量预算** | 约 **550 千卡** | 约 **450 千卡** |
-| **全天蛋白质目标** | **110–125 克**（单餐晚餐约 35–40 克） | 适中（晚餐约 25–35 克） |
-| **饮食忌口** | 不耐太辣 | 不吃鱿鱼、不吃鸡皮、少吃醋、不耐太辣 |
+当前主分支中的菜谱以作者日常两人减脂晚餐为示例（男方晚餐约 550 千卡 / 蛋白 35–40g，女方约 450 千卡；不耐太辣、去鸡皮、默认无醋；使用非不粘铁炒锅、空气炸锅、无屏电压力锅、蒸烤箱、微波炉、电子秤与 1g 小调料勺）。所有克重、温度、时间与分餐表仅供参考，请根据自家食材规格与厨具功率实操微调。
 
-### 2. 常用量化与防踩坑总则
-- **食用油计量**：油瓶放电子秤上归零，倒出后看负数（**电子秤去皮减重法**），单道炒菜严格锁定 **4–6 克**。
-- **调料勺基准**：家中盐、白糖、味精专用小勺均为 **1 克/勺**；普通陶瓷汤勺 1 勺生抽/料酒约 **15 克**，半瓷勺蚝油约 **10 克**。
-- **非不粘铁锅防粘口诀**：小火少油爆香 → 中大火下菜翻炒 30 秒 → **沿锅边淋 30–50 ml 清水立刻盖盖焖 1–1.5 分钟** → 开盖淋汁大火收干。严禁因菜多或锅干而补倒食用油。
-- **冻肉快速解冻原则**：
-  - 带腌料冻肉（如奥尔良鸡翅）：**严禁泡水**，直接空气炸锅 150–160℃ 吹 4–5 分钟拨散。
-  - 原味大坨冻肉（如鸡腿）：拆袋放盘子，微波炉「解冻档」分段转 2–3 分钟（中途翻面，切勿打白变熟），能掰散后泡 15–20℃ 微凉水 10 分钟。
-  - 肥牛卷：**免解冻**，直接开水加姜片料酒焯 20–30 秒变色即捞，既熟又去油。
-  - 排骨：冷水泡 5–8 分钟能掰散即可冷水下锅焯水，捞出后**必须用温水/热水冲洗**防肉质变柴。
+---
+
+## License
+
+本项目采用 [MIT License](./LICENSE) 开源，欢迎 Fork、修改与分享。
