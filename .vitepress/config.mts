@@ -84,6 +84,7 @@ export default defineConfig({
               { text: '白菜豆腐虾滑汤', link: '/recipes/soup-and-fast/cabbage-tofu-shrimp-soup' },
               { text: '通用白灼快烫青菜', link: '/recipes/soup-and-fast/blanched-greens' },
               { text: '零油蒸粗粮与白吉馍复热', link: '/recipes/soup-and-fast/steamed-staples-and-reheat' },
+              { text: '煮速冻水饺', link: '/recipes/soup-and-fast/boiled-frozen-dumplings' },
               { text: '红糖姜茶（祛寒）', link: '/recipes/soup-and-fast/ginger-tea' }
             ]
           }

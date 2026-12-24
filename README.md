@@ -45,6 +45,7 @@ my-kitchen-v1/
         ├── cabbage-tofu-shrimp-soup.md # 白菜豆腐虾滑汤
         ├── blanched-greens.md          # 通用白灼快烫青菜
         ├── steamed-staples-and-reheat.md # 零油蒸粗粮与白吉馍复热
+        ├── boiled-frozen-dumplings.md  # 煮速冻水饺（含精确包装营养表）
         └── ginger-tea.md               # 红糖姜茶（祛寒饮品）
 ```
 
