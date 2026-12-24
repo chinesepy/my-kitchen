@@ -1,6 +1,6 @@
 ---
 title: 低油焦香小炒有机花菜
-category: 铁锅少油快炒
+category: 蔬菜
 equipment:
   - 非不粘铁炒锅
   - 微波炉
@@ -9,6 +9,8 @@ ingredients:
 time: 10
 kcal: 170
 protein: 8
+fat: 6.5
+carbs: 20
 oil: 6g
 tags:
   - 快手

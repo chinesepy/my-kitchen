@@ -1,6 +1,6 @@
 ---
 title: 煮速冻水饺
-category: 快手汤与免开火
+category: 主食
 equipment:
   - 不锈钢煮锅
 ingredients:
@@ -8,6 +8,8 @@ ingredients:
 time: 12
 kcal: 778
 protein: 34
+fat: 20.6
+carbs: 112.2
 oil: 0g
 tags:
   - 零油

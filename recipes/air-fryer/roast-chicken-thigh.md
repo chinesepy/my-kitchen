@@ -1,6 +1,6 @@
 ---
 title: 空气炸锅烤鸡腿肉
-category: 空气炸锅
+category: 肉蛋
 equipment:
   - 空气炸锅
   - 微波炉
@@ -10,6 +10,8 @@ ingredients:
 time: 35
 kcal: 370
 protein: 58
+fat: 12
+carbs: 7
 oil: 0g
 tags:
   - 高蛋白

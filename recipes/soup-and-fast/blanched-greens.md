@@ -1,6 +1,6 @@
 ---
 title: 通用白灼快烫青菜
-category: 快手汤与免开火
+category: 蔬菜
 equipment:
   - 不锈钢煮锅
 ingredients:
@@ -12,6 +12,8 @@ ingredients:
 time: 8
 kcal: 115
 protein: 6
+fat: 5.5
+carbs: 11
 oil: 5g
 tags:
   - 快手

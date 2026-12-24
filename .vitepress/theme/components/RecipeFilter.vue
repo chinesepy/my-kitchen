@@ -3,33 +3,56 @@ import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { data as recipes } from '../../data/recipes.data'
 
+type SortField = 'default' | 'kcal' | 'protein' | 'fat' | 'carbs'
+type SortDir = 'asc' | 'desc'
+
 const keyword = ref('')
 const selectedCategory = ref('全部')
-const selectedTime = ref('全部')
+const sortBy = ref<SortField>('default')
+const sortDir = ref<SortDir>('asc')
+
+const CATEGORY_LIST = ['肉蛋', '蔬菜', '主食', '汤饮']
 
 const categories = computed(() => {
-  const unique = Array.from(new Set(recipes.map((r) => r.category)))
-  return ['全部', ...unique]
+  const existing = new Set(recipes.map((r) => r.category))
+  const ordered = CATEGORY_LIST.filter((c) => existing.has(c))
+  for (const c of existing) {
+    if (!ordered.includes(c)) ordered.push(c)
+  }
+  return ['全部', ...ordered]
 })
 
-const timeOptions = [
-  { label: '全部', value: '全部' },
-  { label: '≤ 10 分钟', value: 'fast' },
-  { label: '15–20 分钟', value: 'medium' },
-  { label: '30 分钟以上', value: 'long' }
+const sortOptions: Array<{ label: string; value: SortField; defaultDir: SortDir }> = [
+  { label: '默认', value: 'default', defaultDir: 'asc' },
+  { label: '热量', value: 'kcal', defaultDir: 'asc' },
+  { label: '蛋白', value: 'protein', defaultDir: 'desc' },
+  { label: '脂肪', value: 'fat', defaultDir: 'asc' },
+  { label: '碳水', value: 'carbs', defaultDir: 'asc' }
 ]
+
+function selectSort(opt: { value: SortField; defaultDir: SortDir }) {
+  if (opt.value === 'default') {
+    sortBy.value = 'default'
+    sortDir.value = 'asc'
+    return
+  }
+  if (sortBy.value === opt.value) {
+    sortDir.value = sortDir.value === 'asc' ? 'desc' : 'asc'
+  } else {
+    sortBy.value = opt.value
+    sortDir.value = opt.defaultDir
+  }
+}
 
 const filteredRecipes = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
-  return recipes.filter((r) => {
+  const terms = kw ? kw.split(/\s+/).filter(Boolean) : []
+
+  const list = recipes.filter((r) => {
     if (selectedCategory.value !== '全部' && r.category !== selectedCategory.value) {
       return false
     }
-    if (selectedTime.value === 'fast' && r.time > 10) return false
-    if (selectedTime.value === 'medium' && (r.time <= 10 || r.time > 25)) return false
-    if (selectedTime.value === 'long' && r.time <= 25) return false
-
-    if (kw) {
+    if (terms.length > 0) {
       const haystack = [
         r.title,
         r.category,
@@ -39,24 +62,32 @@ const filteredRecipes = computed(() => {
       ]
         .join(' ')
         .toLowerCase()
-      const terms = kw.split(/\s+/).filter(Boolean)
       return terms.every((t) => haystack.includes(t))
     }
     return true
   })
+
+  if (sortBy.value === 'default') {
+    return list
+  }
+
+  const field = sortBy.value
+  const dir = sortDir.value === 'asc' ? 1 : -1
+  return [...list].sort((a, b) => (a[field] - b[field]) * dir)
 })
 
 const hasActiveFilter = computed(
   () =>
     keyword.value.trim() !== '' ||
     selectedCategory.value !== '全部' ||
-    selectedTime.value !== '全部'
+    sortBy.value !== 'default'
 )
 
 function resetFilters() {
   keyword.value = ''
   selectedCategory.value = '全部'
-  selectedTime.value = '全部'
+  sortBy.value = 'default'
+  sortDir.value = 'asc'
 }
 </script>
 
@@ -67,7 +98,7 @@ function resetFilters() {
         v-model="keyword"
         type="search"
         class="rf-search"
-        placeholder="搜索菜名、食材、厨具或标签..."
+        placeholder="搜索菜名、食材、厨具或标签（支持空格多词）..."
         aria-label="搜索菜谱"
       />
       <button
@@ -97,23 +128,23 @@ function resetFilters() {
     </div>
 
     <div class="rf-group">
-      <span class="rf-label">耗时</span>
+      <span class="rf-label">排序</span>
       <div class="rf-chips">
         <button
-          v-for="opt in timeOptions"
+          v-for="opt in sortOptions"
           :key="opt.value"
           type="button"
           class="rf-chip"
-          :class="{ active: selectedTime === opt.value }"
-          @click="selectedTime = opt.value"
+          :class="{ active: sortBy === opt.value }"
+          @click="selectSort(opt)"
         >
-          {{ opt.label }}
+          {{ opt.label }}<span v-if="sortBy === opt.value && opt.value !== 'default'" class="rf-arrow">{{ sortDir === 'asc' ? ' ↑' : ' ↓' }}</span>
         </button>
       </div>
     </div>
 
     <div class="rf-summary">
-      共 <strong>{{ filteredRecipes.length }}</strong> / {{ recipes.length }} 道
+      共 <strong>{{ filteredRecipes.length }}</strong> / {{ recipes.length }} 道 · 数值为整份估算（再点排序项切换升/降序）
     </div>
 
     <div v-if="filteredRecipes.length > 0" class="rf-grid">
@@ -131,13 +162,22 @@ function resetFilters() {
         <h3 class="rf-title">{{ recipe.title }}</h3>
 
         <div class="rf-metrics">
-          <span><strong>{{ recipe.kcal }}</strong> 千卡</span>
-          <span>蛋白 <strong>{{ recipe.protein }}g</strong></span>
-          <span>用油 <strong>{{ recipe.oil }}</strong></span>
+          <span :class="{ 'rf-metric-active': sortBy === 'kcal' }">
+            <strong>{{ recipe.kcal }}</strong> 千卡
+          </span>
+          <span :class="{ 'rf-metric-active': sortBy === 'protein' }">
+            蛋白 <strong>{{ recipe.protein }}g</strong>
+          </span>
+          <span :class="{ 'rf-metric-active': sortBy === 'fat' }">
+            脂肪 <strong>{{ recipe.fat }}g</strong>
+          </span>
+          <span :class="{ 'rf-metric-active': sortBy === 'carbs' }">
+            碳水 <strong>{{ recipe.carbs }}g</strong>
+          </span>
         </div>
 
         <div class="rf-equip">
-          {{ recipe.ingredients.join(' · ') }}
+          {{ recipe.ingredients.join(' · ') }}<template v-if="recipe.equipment.length"> ｜ {{ recipe.equipment[0] }}</template>
         </div>
       </a>
     </div>
@@ -238,9 +278,13 @@ function resetFilters() {
   font-weight: 600;
 }
 
+.rf-arrow {
+  font-weight: 700;
+}
+
 .rf-summary {
   margin: 12px 0;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--vp-c-text-2);
 }
 
@@ -308,7 +352,7 @@ function resetFilters() {
 .rf-metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px 12px;
   font-size: 14px;
   color: var(--vp-c-text-2);
   font-variant-numeric: tabular-nums;
@@ -316,6 +360,11 @@ function resetFilters() {
 
 .rf-metrics strong {
   color: var(--vp-c-text-1);
+}
+
+.rf-metric-active,
+.rf-metric-active strong {
+  color: var(--vp-c-brand-1) !important;
 }
 
 .rf-equip {

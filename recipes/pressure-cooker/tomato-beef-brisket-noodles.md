@@ -1,6 +1,6 @@
 ---
 title: 电压力锅少油番茄牛腩配宽面
-category: 电压力锅
+category: 主食
 equipment:
   - 电压力锅
   - 非不粘铁炒锅
@@ -10,8 +10,10 @@ ingredients:
   - 西红柿
   - 鲜切宽面
 time: 55
-kcal: 980
-protein: 102
+kcal: 957
+protein: 73
+fat: 23
+carbs: 113
 oil: 5g
 tags:
   - 高蛋白

@@ -1,6 +1,6 @@
 ---
 title: 零油番茄卧蛋汤
-category: 快手汤与免开火
+category: 汤饮
 equipment:
   - 不锈钢煮锅
 ingredients:
@@ -9,6 +9,8 @@ ingredients:
 time: 10
 kcal: 275
 protein: 20
+fat: 15.5
+carbs: 12
 oil: 0g
 tags:
   - 零油

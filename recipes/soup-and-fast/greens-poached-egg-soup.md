@@ -1,6 +1,6 @@
 ---
 title: 清汤青菜卧蛋汤
-category: 快手汤与免开火
+category: 汤饮
 equipment:
   - 不锈钢煮锅
 ingredients:
@@ -9,6 +9,8 @@ ingredients:
 time: 8
 kcal: 180
 protein: 15
+fat: 10.5
+carbs: 6
 oil: 0g
 tags:
   - 零油

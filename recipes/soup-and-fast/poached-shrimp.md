@@ -1,6 +1,6 @@
 ---
 title: 白灼基围虾
-category: 快手汤与免开火
+category: 肉蛋
 equipment:
   - 不锈钢煮锅
 ingredients:
@@ -8,6 +8,8 @@ ingredients:
 time: 8
 kcal: 180
 protein: 36
+fat: 1.5
+carbs: 2
 oil: 0g
 tags:
   - 零油

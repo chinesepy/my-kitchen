@@ -1,6 +1,6 @@
 ---
 title: 空气炸锅烤奥尔良鸡翅
-category: 空气炸锅
+category: 肉蛋
 equipment:
   - 空气炸锅
   - 探针温度计
@@ -9,6 +9,8 @@ ingredients:
 time: 20
 kcal: 285
 protein: 36
+fat: 9.5
+carbs: 12
 oil: 0g
 tags:
   - 免解冻

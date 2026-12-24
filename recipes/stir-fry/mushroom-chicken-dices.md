@@ -1,6 +1,6 @@
 ---
 title: 低油香菇滑鸡丁
-category: 铁锅少油快炒
+category: 肉蛋
 equipment:
   - 非不粘铁炒锅
   - 不锈钢煮锅
@@ -11,6 +11,8 @@ ingredients:
 time: 18
 kcal: 575
 protein: 74
+fat: 18
+carbs: 28
 oil: 5g
 tags:
   - 高蛋白

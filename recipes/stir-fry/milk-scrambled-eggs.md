@@ -1,6 +1,6 @@
 ---
 title: 5 分钟嫩滑牛奶炒蛋
-category: 铁锅少油快炒
+category: 肉蛋
 equipment:
   - 非不粘铁炒锅
 ingredients:
@@ -9,6 +9,8 @@ ingredients:
 time: 5
 kcal: 390
 protein: 26
+fat: 28
+carbs: 5
 oil: 6g
 tags:
   - 快手

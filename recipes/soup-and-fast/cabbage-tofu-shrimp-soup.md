@@ -1,6 +1,6 @@
 ---
 title: 白菜豆腐虾滑汤
-category: 快手汤与免开火
+category: 汤饮
 equipment:
   - 不锈钢煮锅
 ingredients:
@@ -10,6 +10,8 @@ ingredients:
 time: 10
 kcal: 340
 protein: 34
+fat: 11
+carbs: 24
 oil: 0g
 tags:
   - 零油

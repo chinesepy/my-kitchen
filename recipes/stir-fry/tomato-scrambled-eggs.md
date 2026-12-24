@@ -1,6 +1,6 @@
 ---
 title: 少油番茄炒蛋
-category: 铁锅少油快炒
+category: 肉蛋
 equipment:
   - 非不粘铁炒锅
 ingredients:
@@ -9,6 +9,8 @@ ingredients:
 time: 8
 kcal: 335
 protein: 20
+fat: 21.5
+carbs: 14
 oil: 6g
 tags:
   - 快手

@@ -1,6 +1,6 @@
 ---
 title: 无油焯水肥牛炒包菜彩椒
-category: 铁锅少油快炒
+category: 肉蛋
 equipment:
   - 非不粘铁炒锅
   - 不锈钢煮锅
@@ -11,6 +11,8 @@ ingredients:
 time: 15
 kcal: 470
 protein: 31
+fat: 23
+carbs: 33
 oil: 5g
 tags:
   - 免解冻

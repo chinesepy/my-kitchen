@@ -1,6 +1,6 @@
 ---
 title: 空气炸锅滤油版盐酥鸡
-category: 空气炸锅
+category: 肉蛋
 equipment:
   - 空气炸锅
   - 探针温度计
@@ -10,6 +10,8 @@ ingredients:
 time: 18
 kcal: 398
 protein: 16.2
+fat: 25.6
+carbs: 26.1
 oil: 滤油
 tags:
   - 半成品

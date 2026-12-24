@@ -1,6 +1,6 @@
 ---
 title: 蒜苗肉丁炒白吉馍（炒馍花）
-category: 铁锅少油快炒
+category: 主食
 equipment:
   - 非不粘铁炒锅
   - 微波炉
@@ -12,6 +12,8 @@ ingredients:
 time: 15
 kcal: 1180
 protein: 52
+fat: 48
+carbs: 132
 oil: 15g
 tags:
   - 主食合炒

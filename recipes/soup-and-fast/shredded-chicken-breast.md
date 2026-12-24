@@ -1,6 +1,6 @@
 ---
 title: 熟鸡胸肉防柴手撕吃法
-category: 快手汤与免开火
+category: 肉蛋
 equipment:
   - 微波炉
 ingredients:
@@ -8,6 +8,8 @@ ingredients:
 time: 5
 kcal: 175
 protein: 34
+fat: 2
+carbs: 3
 oil: 0g
 tags:
   - 免开火

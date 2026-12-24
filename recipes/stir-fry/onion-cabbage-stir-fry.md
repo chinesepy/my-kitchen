@@ -1,6 +1,6 @@
 ---
 title: 少油水油焖炒洋葱包菜
-category: 铁锅少油快炒
+category: 蔬菜
 equipment:
   - 非不粘铁炒锅
 ingredients:
@@ -9,6 +9,8 @@ ingredients:
 time: 8
 kcal: 155
 protein: 4
+fat: 5
+carbs: 23
 oil: 5g
 tags:
   - 快手

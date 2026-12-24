@@ -1,6 +1,6 @@
 ---
 title: 红糖姜茶（祛寒饮品）
-category: 快手汤与免开火
+category: 汤饮
 equipment:
   - 不锈钢煮锅
 ingredients:
@@ -9,6 +9,8 @@ ingredients:
 time: 10
 kcal: 58
 protein: 0
+fat: 0
+carbs: 14.5
 oil: 0g
 tags:
   - 零油

@@ -1,6 +1,6 @@
 ---
 title: 零油蒸粗粮与白吉馍复热
-category: 快手汤与免开火
+category: 主食
 equipment:
   - 蒸烤箱
   - 空气炸锅
@@ -13,6 +13,8 @@ ingredients:
 time: 20
 kcal: 220
 protein: 5
+fat: 0.5
+carbs: 50
 oil: 0g
 tags:
   - 零油

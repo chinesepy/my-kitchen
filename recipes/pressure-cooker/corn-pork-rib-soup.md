@@ -1,6 +1,6 @@
 ---
 title: 电压力锅零油玉米排骨汤
-category: 电压力锅
+category: 汤饮
 equipment:
   - 电压力锅
   - 不锈钢煮锅
@@ -11,6 +11,8 @@ ingredients:
 time: 60
 kcal: 890
 protein: 58
+fat: 39
+carbs: 68
 oil: 0g
 tags:
   - 零油
