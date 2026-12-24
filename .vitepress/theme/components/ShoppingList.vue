@@ -1,96 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
-
-interface ShoppingItem {
-  id: string
-  category: string
-  name: string
-  done: boolean
-}
-
-const STORAGE_KEY = 'my-kitchen-shopping-v2'
-
-const CATEGORIES = [
-  '蛋白',
-  '绿叶菜（前半周）',
-  '耐放菜（后半周）',
-  '主食与乳品水果',
-  '葱姜蒜与调料'
-] as const
-
-const PRESET_DATA: Record<(typeof CATEGORIES)[number], string[]> = {
-  蛋白: [
-    '鸡蛋',
-    '去骨去皮鸡腿肉',
-    '鸡胸肉',
-    '奥尔良鸡翅',
-    '活基围虾 / 鲜虾滑',
-    '虾仁 / 鱼片',
-    '瘦牛腩',
-    '排骨',
-    '豆腐（嫩豆腐 / 北豆腐）'
-  ],
-  '绿叶菜（前半周）': [
-    '生菜',
-    '油麦菜',
-    '小青菜',
-    '菠菜',
-    '娃娃菜'
-  ],
-  '耐放菜（后半周）': [
-    '有机花菜',
-    '小包菜',
-    '大白菜',
-    '西兰花',
-    '彩椒',
-    '西红柿',
-    '洋葱',
-    '蒜苗（红头青蒜）',
-    '鲜香菇 / 菌菇',
-    '白萝卜'
-  ],
-  主食与乳品水果: [
-    '甜玉米',
-    '贝贝南瓜 / 红薯 / 土豆',
-    '鲜切宽面 / 挂面',
-    '熟胚白吉馍',
-    '大米',
-    '全麦吐司',
-    '纯牛奶',
-    '无糖酸奶',
-    '苹果 / 橙子 / 圣女果'
-  ],
-  葱姜蒜与调料: [
-    '大葱',
-    '小葱',
-    '生姜',
-    '大蒜',
-    '薄盐生抽',
-    '蚝油',
-    '料酒',
-    '食用油',
-    '玉米淀粉',
-    '盐',
-    '白糖',
-    '味精',
-    '白/黑胡椒粉',
-    '陕西油泼辣子'
-  ]
-}
-
-function makeId(): string {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
-}
-
-function createDefaultItems(): ShoppingItem[] {
-  const list: ShoppingItem[] = []
-  for (const category of CATEGORIES) {
-    for (const name of PRESET_DATA[category]) {
-      list.push({ id: makeId(), category, name, done: false })
-    }
-  }
-  return list
-}
+import {
+  CATEGORIES,
+  createDefaultItems,
+  loadShoppingItems,
+  makeId,
+  saveShoppingItems,
+  type ShoppingItem
+} from '../utils/shoppingStorage'
 
 const items = ref<ShoppingItem[]>(createDefaultItems())
 const newCategory = ref<string>(CATEGORIES[0])
@@ -107,27 +24,8 @@ let isHydrated = false
 let resetTimer: ReturnType<typeof setTimeout> | null = null
 
 onMounted(() => {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed)) {
-        const valid = parsed.filter(
-          (entry): entry is ShoppingItem =>
-            entry &&
-            typeof entry.id === 'string' &&
-            typeof entry.category === 'string' &&
-            typeof entry.name === 'string' &&
-            typeof entry.done === 'boolean'
-        )
-        items.value = valid
-      }
-    }
-  } catch {
-    // Keep default preset list if localStorage is unavailable or corrupted
-  } finally {
-    isHydrated = true
-  }
+  items.value = loadShoppingItems()
+  isHydrated = true
 })
 
 onBeforeUnmount(() => {
@@ -141,12 +39,8 @@ onBeforeUnmount(() => {
 watch(
   items,
   (val) => {
-    if (!isHydrated || typeof window === 'undefined') return
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(val))
-    } catch {
-      // Ignore storage quota errors
-    }
+    if (!isHydrated) return
+    saveShoppingItems(val)
   },
   { deep: true }
 )

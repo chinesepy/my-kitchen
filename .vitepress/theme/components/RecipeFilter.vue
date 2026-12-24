@@ -1,15 +1,51 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { data as recipes } from '../../data/recipes.data'
+import { addIngredientsToShoppingList } from '../utils/shoppingStorage'
 
 type SortField = 'default' | 'kcal' | 'protein' | 'fat' | 'carbs'
 type SortDir = 'asc' | 'desc'
+
+const MEAL_STORAGE_KEY = 'my-kitchen-meal-plan-v1'
 
 const keyword = ref('')
 const selectedCategory = ref('全部')
 const sortBy = ref<SortField>('default')
 const sortDir = ref<SortDir>('asc')
+const mealUrls = ref<string[]>([])
+const mealFeedback = ref('')
+let mealHydrated = false
+
+onMounted(() => {
+  try {
+    const raw = window.sessionStorage.getItem(MEAL_STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed)) {
+        const validUrls = new Set(recipes.map((r) => r.url))
+        mealUrls.value = parsed.filter((u): u is string => typeof u === 'string' && validUrls.has(u))
+      }
+    }
+  } catch {
+    // Ignore sessionStorage errors
+  } finally {
+    mealHydrated = true
+  }
+})
+
+watch(
+  mealUrls,
+  (val) => {
+    if (!mealHydrated || typeof window === 'undefined') return
+    try {
+      window.sessionStorage.setItem(MEAL_STORAGE_KEY, JSON.stringify(val))
+    } catch {
+      // Ignore sessionStorage errors
+    }
+  },
+  { deep: true }
+)
 
 const CATEGORY_LIST = ['肉蛋', '蔬菜', '主食', '汤饮']
 
@@ -89,10 +125,68 @@ function resetFilters() {
   sortBy.value = 'default'
   sortDir.value = 'asc'
 }
+
+function isInMeal(url: string): boolean {
+  return mealUrls.value.includes(url)
+}
+
+function toggleMeal(url: string) {
+  mealFeedback.value = ''
+  if (isInMeal(url)) {
+    mealUrls.value = mealUrls.value.filter((u) => u !== url)
+  } else {
+    mealUrls.value.push(url)
+  }
+}
+
+function clearMeal() {
+  mealUrls.value = []
+  mealFeedback.value = ''
+}
+
+const plannedRecipes = computed(() =>
+  mealUrls.value
+    .map((url) => recipes.find((r) => r.url === url))
+    .filter((r): r is NonNullable<typeof r> => Boolean(r))
+)
+
+function round1(n: number): number {
+  return Math.round(n * 10) / 10
+}
+
+const mealTotals = computed(() => {
+  let kcal = 0
+  let protein = 0
+  let fat = 0
+  let carbs = 0
+  for (const r of plannedRecipes.value) {
+    kcal += r.kcal
+    protein += r.protein
+    fat += r.fat
+    carbs += r.carbs
+  }
+  return {
+    kcal: Math.round(kcal),
+    protein: round1(protein),
+    fat: round1(fat),
+    carbs: round1(carbs)
+  }
+})
+
+function addMealToShopping() {
+  const allIngredients = plannedRecipes.value.flatMap((r) => r.ingredients)
+  if (allIngredients.length === 0) return
+  const res = addIngredientsToShoppingList(allIngredients)
+  const parts: string[] = []
+  if (res.added.length > 0) parts.push(`新增 ${res.added.length} 项`)
+  if (res.reactivated.length > 0) parts.push(`重置待买 ${res.reactivated.length} 项`)
+  mealFeedback.value =
+    parts.length > 0 ? `已加入采购清单（${parts.join('，')}）` : '所需主料均已在清单中'
+}
 </script>
 
 <template>
-  <div class="rf-wrapper">
+  <div class="rf-wrapper" :class="{ 'rf-has-bar': plannedRecipes.length > 0 }">
     <div class="rf-search-row">
       <input
         v-model="keyword"
@@ -144,46 +238,113 @@ function resetFilters() {
     </div>
 
     <div class="rf-summary">
-      共 <strong>{{ filteredRecipes.length }}</strong> / {{ recipes.length }} 道 · 数值为整份估算（再点排序项切换升/降序）
+      共 <strong>{{ filteredRecipes.length }}</strong> / {{ recipes.length }} 道 · 点右上角「+ 凑餐」可汇总整餐营养
     </div>
 
     <div v-if="filteredRecipes.length > 0" class="rf-grid">
-      <a
+      <div
         v-for="recipe in filteredRecipes"
         :key="recipe.url"
         class="rf-card"
-        :href="withBase(recipe.url)"
+        :class="{ selected: isInMeal(recipe.url) }"
       >
         <div class="rf-card-head">
-          <span class="rf-category">{{ recipe.category }}</span>
-          <span class="rf-time">{{ recipe.time }} 分钟</span>
+          <div class="rf-head-left">
+            <span class="rf-category">{{ recipe.category }}</span>
+            <span class="rf-time">{{ recipe.time }} 分钟</span>
+          </div>
+          <button
+            type="button"
+            class="rf-plan-btn"
+            :class="{ active: isInMeal(recipe.url) }"
+            :aria-pressed="isInMeal(recipe.url)"
+            @click="toggleMeal(recipe.url)"
+          >
+            {{ isInMeal(recipe.url) ? '✓ 已选' : '+ 凑餐' }}
+          </button>
         </div>
 
-        <h3 class="rf-title">{{ recipe.title }}</h3>
+        <a class="rf-card-link" :href="withBase(recipe.url)">
+          <h3 class="rf-title">{{ recipe.title }}</h3>
 
-        <div class="rf-metrics">
-          <span :class="{ 'rf-metric-active': sortBy === 'kcal' }">
-            <strong>{{ recipe.kcal }}</strong> 千卡
-          </span>
-          <span :class="{ 'rf-metric-active': sortBy === 'protein' }">
-            蛋白 <strong>{{ recipe.protein }}g</strong>
-          </span>
-          <span :class="{ 'rf-metric-active': sortBy === 'fat' }">
-            脂肪 <strong>{{ recipe.fat }}g</strong>
-          </span>
-          <span :class="{ 'rf-metric-active': sortBy === 'carbs' }">
-            碳水 <strong>{{ recipe.carbs }}g</strong>
-          </span>
-        </div>
+          <div class="rf-metrics">
+            <span :class="{ 'rf-metric-active': sortBy === 'kcal' }">
+              <strong>{{ recipe.kcal }}</strong> 千卡
+            </span>
+            <span :class="{ 'rf-metric-active': sortBy === 'protein' }">
+              蛋白 <strong>{{ recipe.protein }}g</strong>
+            </span>
+            <span :class="{ 'rf-metric-active': sortBy === 'fat' }">
+              脂肪 <strong>{{ recipe.fat }}g</strong>
+            </span>
+            <span :class="{ 'rf-metric-active': sortBy === 'carbs' }">
+              碳水 <strong>{{ recipe.carbs }}g</strong>
+            </span>
+          </div>
 
-        <div class="rf-equip">
-          {{ recipe.ingredients.join(' · ') }}<template v-if="recipe.equipment.length"> ｜ {{ recipe.equipment[0] }}</template>
-        </div>
-      </a>
+          <div class="rf-equip">
+            {{ recipe.ingredients.join(' · ') }}<template v-if="recipe.equipment.length"> ｜ {{ recipe.equipment[0] }}</template>
+          </div>
+        </a>
+      </div>
     </div>
 
     <div v-else class="rf-empty">
       没有匹配的菜谱，点击上方“重置”查看全部。
+    </div>
+
+    <div v-if="plannedRecipes.length > 0" class="rf-meal-bar" role="region" aria-label="今晚凑一餐汇总">
+      <div class="rf-meal-inner">
+        <div class="rf-meal-chips">
+          <span
+            v-for="r in plannedRecipes"
+            :key="r.url"
+            class="rf-meal-chip"
+          >
+            <span class="rf-meal-chip-text">{{ r.title }}</span>
+            <button
+              type="button"
+              class="rf-meal-chip-del"
+              :aria-label="`移除 ${r.title}`"
+              @click="toggleMeal(r.url)"
+            >
+              ×
+            </button>
+          </span>
+        </div>
+
+        <div class="rf-meal-bottom">
+          <div class="rf-meal-totals">
+            <span class="rf-meal-count">整餐 {{ plannedRecipes.length }} 道（2 人）</span>
+            <strong>{{ mealTotals.kcal }} 千卡</strong>
+            <span>蛋白 <strong>{{ mealTotals.protein }}g</strong></span>
+            <span>脂肪 <strong>{{ mealTotals.fat }}g</strong></span>
+            <span>碳水 <strong>{{ mealTotals.carbs }}g</strong></span>
+          </div>
+
+          <div class="rf-meal-actions">
+            <button
+              type="button"
+              class="rf-meal-action primary"
+              @click="addMealToShopping"
+            >
+              主料入清单
+            </button>
+            <button
+              type="button"
+              class="rf-meal-action"
+              @click="clearMeal"
+            >
+              清空
+            </button>
+          </div>
+        </div>
+
+        <p v-if="mealFeedback" class="rf-meal-feedback">
+          {{ mealFeedback }} ·
+          <a :href="withBase('/shopping/')" class="rf-meal-link">查看清单 →</a>
+        </p>
+      </div>
     </div>
   </div>
 </template>
@@ -191,6 +352,10 @@ function resetFilters() {
 <style scoped>
 .rf-wrapper {
   margin-top: 14px;
+}
+
+.rf-wrapper.rf-has-bar {
+  padding-bottom: 156px;
 }
 
 .rf-search-row {
@@ -304,9 +469,7 @@ function resetFilters() {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px 18px;
-  color: inherit;
-  text-decoration: none !important;
+  padding: 14px 18px 16px;
   background-color: var(--vp-c-bg-soft);
   border: 1px solid var(--vp-c-divider);
   border-radius: 12px;
@@ -315,7 +478,11 @@ function resetFilters() {
 
 .rf-card:hover {
   border-color: var(--vp-c-brand-1);
-  transform: translateY(-1px);
+}
+
+.rf-card.selected {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 1px var(--vp-c-brand-1);
 }
 
 .rf-card-head {
@@ -326,17 +493,60 @@ function resetFilters() {
   font-size: 13px;
 }
 
+.rf-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .rf-category {
   padding: 2px 8px;
   border-radius: 6px;
   font-weight: 600;
   color: var(--vp-c-brand-1);
   background-color: var(--vp-c-brand-soft);
+  white-space: nowrap;
 }
 
 .rf-time {
   color: var(--vp-c-text-2);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rf-plan-btn {
+  min-height: 30px;
+  padding: 2px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--vp-c-text-2);
+  background-color: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.rf-plan-btn:hover {
+  color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+}
+
+.rf-plan-btn.active {
+  color: var(--vp-c-bg);
+  background-color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+}
+
+.rf-card-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none !important;
 }
 
 .rf-title {
@@ -380,5 +590,132 @@ function resetFilters() {
   background-color: var(--vp-c-bg-soft);
   border: 1px dashed var(--vp-c-divider);
   border-radius: 12px;
+}
+
+/* Floating meal planner summary bar */
+.rf-meal-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background-color: var(--vp-c-bg);
+  border-top: 1px solid var(--vp-c-divider);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
+}
+
+.rf-meal-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rf-meal-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.rf-meal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 10px;
+  font-size: 12.5px;
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rf-meal-chip-del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--vp-c-brand-1);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.rf-meal-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.rf-meal-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 13.5px;
+  color: var(--vp-c-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-meal-totals strong {
+  color: var(--vp-c-text-1);
+}
+
+.rf-meal-count {
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+}
+
+.rf-meal-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.rf-meal-action {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+  background-color: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rf-meal-action.primary {
+  color: var(--vp-c-bg);
+  background-color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+}
+
+.rf-meal-feedback {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--vp-c-text-2);
+}
+
+.rf-meal-link {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (min-width: 960px) {
+  .rf-meal-bar {
+    left: var(--vp-sidebar-width, 0px);
+  }
 }
 </style>
