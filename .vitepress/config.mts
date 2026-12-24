@@ -17,6 +17,34 @@ export default defineConfig({
     search: {
       provider: 'local',
       options: {
+        miniSearch: {
+          options: {
+            tokenize: (text: string) => {
+              const tokens: string[] = []
+              const matches = text.toLowerCase().match(/[\u4e00-\u9fff]+|[a-z0-9]+/g)
+              if (!matches) return tokens
+              for (const seg of matches) {
+                if (/^[\u4e00-\u9fff]+$/.test(seg)) {
+                  for (let i = 0; i < seg.length; i++) {
+                    tokens.push(seg[i])
+                    if (i + 1 < seg.length) {
+                      tokens.push(seg.slice(i, i + 2))
+                    }
+                  }
+                } else {
+                  tokens.push(seg)
+                }
+              }
+              return tokens
+            }
+          },
+          searchOptions: {
+            combineWith: 'AND',
+            fuzzy: false,
+            prefix: true,
+            boost: { title: 4, text: 2, titles: 1 }
+          }
+        },
         translations: {
           button: {
             buttonText: '搜索菜谱',

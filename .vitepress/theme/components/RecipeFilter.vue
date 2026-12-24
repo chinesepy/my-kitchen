@@ -39,7 +39,8 @@ const filteredRecipes = computed(() => {
       ]
         .join(' ')
         .toLowerCase()
-      return haystack.includes(kw)
+      const terms = kw.split(/\s+/).filter(Boolean)
+      return terms.every((t) => haystack.includes(t))
     }
     return true
   })
