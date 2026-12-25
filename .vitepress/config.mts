@@ -75,7 +75,7 @@ export default defineConfig({
             text: '肉蛋',
             collapsed: false,
             items: [
-              { text: '熟鸡胸肉手撕吃法', link: '/recipes/soup-and-fast/shredded-chicken-breast' },
+              { text: '手撕水煮鸡胸肉', link: '/recipes/soup-and-fast/shredded-chicken-breast' },
               { text: '白灼基围虾', link: '/recipes/soup-and-fast/poached-shrimp' },
               { text: '烤奥尔良鸡翅', link: '/recipes/air-fryer/orleans-chicken-wings' },
               { text: '少油番茄炒蛋', link: '/recipes/stir-fry/tomato-scrambled-eggs' },

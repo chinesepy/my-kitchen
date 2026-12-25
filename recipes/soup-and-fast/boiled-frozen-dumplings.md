@@ -76,4 +76,4 @@ tags:
 | **碳水** | **26.1g** | **112.2g** | **52.2g** | **60.0g** |
 | **钠** | **363 mg** | **1,561 mg** | **726 mg** | **835 mg** |
 
-- 补蛋白搭配：同餐可搭[清汤青菜卧蛋汤](./greens-poached-egg-soup.md)或[熟鸡胸肉手撕吃法](./shredded-chicken-breast.md)，把男方单餐蛋白拉回 35–40g。
+- 补蛋白搭配：同餐可搭[清汤青菜卧蛋汤](./greens-poached-egg-soup.md)或[手撕水煮鸡胸肉](./shredded-chicken-breast.md)，把男方单餐蛋白拉回 35–40g。
