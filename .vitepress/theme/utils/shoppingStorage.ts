@@ -1,3 +1,5 @@
+import { canonicalizeIngredient } from './ingredientSynonyms'
+
 export interface ShoppingItem {
   id: string
   category: string
@@ -121,13 +123,13 @@ export function saveShoppingItems(items: ShoppingItem[]): void {
 }
 
 export function guessShoppingCategory(rawName: string): CategoryName {
-  const name = rawName.trim()
+  const name = canonicalizeIngredient(rawName.trim())
   if (/盐酥鸡|鸡|肉|虾|鱼|排骨|牛|肥牛|蛋|豆腐|豆干|肠/.test(name)) return '蛋白'
   if (/生菜|油麦菜|青菜|菠菜|娃娃菜/.test(name)) return '绿叶菜（前半周）'
-  if (/花菜|包菜|白菜|西兰花|彩椒|西红柿|番茄|洋葱|蒜苗|青蒜|香菇|菌菇|萝卜/.test(name)) {
+  if (/花菜|包菜|白菜|西兰花|彩椒|番茄|洋葱|蒜苗|香菇|菌菇|萝卜|西葫芦/.test(name)) {
     return '耐放菜（后半周）'
   }
-  if (/玉米|南瓜|红薯|土豆|宽面|挂面|白吉馍|水饺|饺子|大米|吐司|牛奶|酸奶|苹果|橙子|圣女果/.test(name)) {
+  if (/玉米|南瓜|红薯|土豆|宽面|挂面|白吉馍|水饺|大米|吐司|牛奶|酸奶|苹果|橙子|圣女果/.test(name)) {
     return '主食与乳品水果'
   }
   if (/大葱|小葱|生姜|大蒜|生抽|蚝油|料酒|食用油|淀粉|盐|白糖|红糖|味精|胡椒|辣子/.test(name)) {
@@ -152,12 +154,12 @@ function normalizeIngredient(text: string): string {
 }
 
 function matchesExistingItem(existingName: string, incomingName: string): boolean {
-  const a = existingName.trim().toLowerCase()
-  const b = incomingName.trim().toLowerCase()
+  const a = canonicalizeIngredient(existingName.trim())
+  const b = canonicalizeIngredient(incomingName.trim())
   if (a === b) return true
 
-  const segs = splitSegments(existingName)
-  const normB = normalizeIngredient(incomingName)
+  const segs = splitSegments(a)
+  const normB = normalizeIngredient(b)
 
   for (const seg of segs) {
     if (seg === b) return true

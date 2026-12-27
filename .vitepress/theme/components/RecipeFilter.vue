@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { data as recipes } from '../../data/recipes.data'
 import { addIngredientsToShoppingList } from '../utils/shoppingStorage'
+import { expandTextWithSynonyms } from '../utils/ingredientSynonyms'
 
 type SortField = 'default' | 'kcal' | 'protein' | 'fat' | 'carbs'
 type SortDir = 'asc' | 'desc'
@@ -105,15 +106,15 @@ const filteredRecipes = computed(() => {
       return false
     }
     if (terms.length > 0) {
-      const haystack = [
-        r.title,
-        r.category,
-        ...r.equipment,
-        ...r.ingredients,
-        ...r.tags
-      ]
-        .join(' ')
-        .toLowerCase()
+      const haystack = expandTextWithSynonyms(
+        [
+          r.title,
+          r.category,
+          ...r.equipment,
+          ...r.ingredients,
+          ...r.tags
+        ].join(' ')
+      )
       return terms.every((t) => haystack.includes(t))
     }
     return true

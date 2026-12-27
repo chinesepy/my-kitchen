@@ -94,7 +94,7 @@
 当前站点已基于 **VitePress** 实现为纯静态、移动端优先的双模块 Web 应用，可直接部署至 GitHub Pages 或内网 NAS：
 
 - **模块边界**：站点仅暴露 **菜谱**（`/recipes/`）与 **采购清单**（`/shopping/`）两个模块；`AGENT_CONTEXT.md`、`README.md`、`recipes/_template.md`、`reference/**` 通过 `srcExclude` 排除在构建外。
-- **中文全文搜索**：`.vitepress/config.mts` 内置纯自包含的中文单字 + 双字（unigram + bigram）MiniSearch 分词器，确保单字与多词组合均可准确检索。
+- **中文全文搜索与食材同义词**：`.vitepress/config.mts` 内置纯自包含的中文单字 + 双字（unigram + bigram）MiniSearch 分词器，并在分词前完成常见食材同义词归一化（如 `西红柿`↔`番茄`、`马铃薯`↔`土豆`、`卷心菜`↔`包菜`）；筛选框与采购清单去重共用 `.vitepress/theme/utils/ingredientSynonyms.ts`。后续新增同义词时，需**同时更新** `ingredientSynonyms.ts` 与 `.vitepress/config.mts` 的 `aliases` 列表（长词排在短词前）。
 - **核心组件**（均 100% 兼容 SSR，浏览器 API 仅在客户端生命周期或事件中调用）：
   - `RecipeFilter.vue`：分类胶囊（带数量）、营养素分段排序控件（热量 / 蛋白 / 脂肪 / 碳水，支持升降序切换）与「今晚凑一餐」浮条（`sessionStorage` 临时保存）。
   - `RecipeToolbar.vue`：通过主题 `#doc-before` 插槽自动注入到全部菜谱页，提供「主料加入采购清单」与 Screen Wake Lock「屏幕常亮」。
